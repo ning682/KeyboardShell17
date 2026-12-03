@@ -1,0 +1,9 @@
+Package: com.keyboardshell17.theme
+Name: KeyboardShell17
+Version: 0.9.8
+Architecture: iphoneos-arm64
+Description: Native keyboard glass rim adaptation
+Maintainer: 宁 Ning & 半生年华
+Author: 宁 Ning & 半生年华
+Section: Tweaks
+Depends: firmware (>= 17.0)

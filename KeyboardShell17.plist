@@ -1,0 +1,7 @@
+{
+    Filter = {
+        Mode = "Any";
+        Bundles = ("com.apple.UIKit");
+        Executables = ("MobileNotes", "InputUI");
+    };
+}
