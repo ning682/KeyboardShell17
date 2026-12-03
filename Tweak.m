@@ -85,6 +85,8 @@ static void Refresh(void) {
         }
     }
 
+    KSGRefreshGaussian(frontLayouts, frontPlanes);
+
     for (UIWindow *window in states.keyEnumerator.allObjects) {
         if ([frontLayouts objectForKey:window] || PreparingSnapshot(window) ||
             CACurrentMediaTime() < foregroundRebuildUntil) continue;
@@ -127,6 +129,7 @@ static void Refresh(void) {
     PruneDockArtwork();
     RefreshKeyboardOutlines();
     PruneKeyboardViews(seenBackings);
+    KSGRefreshGaussian(frontLayouts, frontPlanes);
     KSGRefreshContours(frontLayouts, frontPlanes);
 }
 

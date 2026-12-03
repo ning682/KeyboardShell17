@@ -221,7 +221,7 @@ BOOL TintNativeBackground(UIView *root, KSKPalette palette, BOOL includeRoot) {
         objc_setAssociatedObject(root, &nativeTintAssociation, tints, OBJC_ASSOCIATION_RETAIN_NONATOMIC);
         [tintedNativeSurfaces addObject:root];
     }
-    UIColor *color = Color(palette.base, 1);
+    UIColor *color = KSGKeyboardBackground(root.window, palette);
     NSMutableSet<UIView *> *targets = [NSMutableSet set];
     if (includeRoot) [targets addObject:root];
     for (UIView *view in root.subviews) {
@@ -297,9 +297,9 @@ static UIView *PaintBackingInRect(UIView *host, CGRect frame, KSKPalette palette
         NSLog(@"[KeyboardShell17] 0.9.8 backing %@", Name(host));
     }
     if (!CGRectEqualToRect(art.surface.frame, frame)) art.surface.frame = frame;
-    if (art.rgb != palette.base || !art.surface.backgroundColor) {
+    if (art.rgb != palette.base || ![art.surface.backgroundColor isEqual:KSGKeyboardBackground(host.window, palette)]) {
         art.rgb = palette.base;
-        art.surface.backgroundColor = Color(palette.base, 1);
+        art.surface.backgroundColor = KSGKeyboardBackground(host.window, palette);
     }
     if (IsCandidateBackdrop(host)) {
         BOOL fillOnly = YES;

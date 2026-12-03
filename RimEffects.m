@@ -58,23 +58,20 @@ static NSMapTable<UIView *, UIView *> *KSGOverlays;
         [[UIColor colorWithWhite:0 alpha:(self.dark ? 0.20 : 0.12)*KSGGain/(i+1)] setStroke];
         [p stroke];
     }
-    CGContextSaveGState(ctx);
-    CGFloat band=(count+1)/scale;
+    // Follow the entire rounded-rectangle contour, including its side arcs.
+    // Do not clip to horizontal bands: they truncate both upper corners.
     CGRect frame=self.shape;
-    CGContextAddRect(ctx,CGRectMake(frame.origin.x,frame.origin.y,frame.size.width,band));
-    CGContextAddRect(ctx,CGRectMake(frame.origin.x,CGRectGetMaxY(frame)-band,frame.size.width,band));
-    CGContextClip(ctx);
     for (NSUInteger i=0; i<count; i++) {
         CGFloat d=((CGFloat)i+0.5)/scale;
         CGRect inset=CGRectInset(frame,d,d);
         if (CGRectIsEmpty(inset)) break;
         UIBezierPath *p=[UIBezierPath bezierPathWithRoundedRect:inset byRoundingCorners:corners
                                                     cornerRadii:CGSizeMake(MAX(0,KSGRadius-d),MAX(0,KSGRadius-d))];
-        p.lineWidth=1/scale;
-        [[UIColor colorWithWhite:1 alpha:MIN(1,glow[i]*KSGGain/255.0)] setStroke];
+        // Bright rim only: subtly thicker; another 10% brightness over 1.15.
+        p.lineWidth=1.10/scale;
+        [[UIColor colorWithWhite:1 alpha:MIN(1,glow[i]*KSGGain*1.10/255.0)] setStroke];
         [p stroke];
     }
-    CGContextRestoreGState(ctx);
 }
 @end
 

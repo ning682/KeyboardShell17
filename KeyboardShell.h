@@ -179,6 +179,12 @@ BOOL PreparingSnapshot(UIWindow *window);
 void HookKeyboardSnapshot(NSString *name);
 void InitializeSnapshots(void);
 
+/* Unified keyboard Gaussian background */
+BOOL KSGGaussianActive(UIWindow *window);
+UIColor *KSGKeyboardBackground(UIWindow *window, KSKPalette palette);
+void KSGRefreshGaussian(NSMapTable<UIWindow *, UIView *> *frontLayouts,
+                         NSMapTable<UIWindow *, UIView *> *frontPlanes);
+
 /* Tweak.m */
 extern NSHashTable<UIView *> *docks;
 extern NSHashTable<UIView *> *backdrops;

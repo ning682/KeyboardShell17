@@ -528,14 +528,14 @@ void RefreshLayout(UIView *layout, UIView *plane,
         action.symbol = state.heldReturn.symbol;
         action.tone = state.heldReturn.tone;
     }
-    NSArray *signature = @[@(pinyin), @(palette.base), [NSValue valueWithCGRect:bounds]];
+    NSArray *signature = @[@(pinyin), @(palette.base), @(KSGGaussianActive(window)), [NSValue valueWithCGRect:bounds]];
     BOOL unchanged = state.plane == plane && state.tree == tree && [state.keyplaneImages matches:images] &&
         [objc_getAssociatedObject(state.atlas, &atlasAssociation) isEqual:signature] && SameCaps(state.slots, slots);
     NSArray<UIView *> *knownDetached = nil;
     UIView *knownPreview = nil;
     if (!unchanged) {
         UIView *artwork = Artwork(CGRectMake(0, 0, bounds.size.width, bounds.size.height));
-        artwork.backgroundColor = Color(palette.base, 1);
+        artwork.backgroundColor = KSGKeyboardBackground(window, palette);
         CGFloat scale = CGRectGetWidth(bounds) / 390;
         for (KSKSlot *slot in slots) {
             CGRect rect = CGRectOffset(slot.rect, -bounds.origin.x, -bounds.origin.y);

@@ -1,11 +1,18 @@
-# KeyboardShell17 0.9.9
+# KeyboardShell17 0.9.10
 
-基于提供的 KeyboardShell17 0.9.8 **完整源码**。原有键帽、候选栏、Dock、输入、快照和键盘底板逻辑均按原源码保留；本次仅在原刷新链路末尾附加同一块键盘轮廓的亮边、暗边、阴影。三项亮度/透明度相对参考值均乘 `1.15`；阴影半径 `2.8 pt`、偏移 `8.03 pt` 不变。不新增玻璃底板或改动按键绘制。
+基于用户提供的完整 KeyboardShell17 0.9.8 源码，继续编译全部原始模块；按键、候选选择、Dock、听写、输入路径保持原有实现。
 
-轮廓边界由原工程 `KeyboardSurfaceBounds` 计算，覆盖能够识别的候选栏、键区与底部 Dock。新视图完全透明、不接受触摸，绘制三种效果。原工程 8 个 `.m` 模块完整编译，附加 `RimEffects.m`；旧的单文件 `GlassKeyboard.m` 保留作历史参考但**不参与编译**。原始说明见 `README.original-0.9.8.md`。
+## 本次变更
 
-参考 GlassPlatter（`ning682/GlassPlatter`）边缘强度配置；其许可/NOTICE 保留于 `THIRD_PARTY/GlassPlatter/`。原始键盘工程未附项目级许可证，不将其声称为 Apache-2.0。Maintainer/Author 为 Ning&半生年华。
+- 活动键盘背景：候选栏、键区和底部 Dock 共用一层原生 CABackdropLayer，只有 gaussianBlur，半径 15；无折射、饱和度或额外底色。
+- 原键区图片底色、候选栏和底部填色改为透明，让背景模糊透出；模糊配置成功与否不作为撤掉原实心底色的门槛。配置失败会记录日志，并不宣称透明就是模糊成功。
+- 复用原工程 KeyboardSurfaceBounds 的整体轮廓，移除亮边的上下窄带裁剪，修复左右圆角截断。白色亮边线宽由 1/scale 微增到 1.10/scale，亮度为参考值 ×1.15×1.10。暗边、阴影保持 0.9.9 的参数不动。
+- 原按键绘制和按压逻辑不变；静态备忘录隐私快照仍沿用原纯色重建，不采集文档内容。这是静态快照与实时背景的明确差异。
 
-## 构建与验证
+原生私有材质可能受系统、宿主窗口和裁剪限制；运行时 configured 日志只证明参数设置完成，不证明合成器已正确采样。真机仍需确认背景采样、边缘连续性、输入、听写和前后台行为。
 
-`.github/workflows/build.yml` 仅接受手动 `workflow_dispatch`，分别以 Xcode 编译 arm64 rootless 与 arm64e RootHide 并签名打包；版本 0.9.9。构建前需确认仓库 main 与待构建源码一致。语法检查及构建成功不等于设备上效果已经验证。真机需要检查插件加载日志、候选栏与 Dock 是否在同一轮廓、按键/听写/密码键盘/快照有无回归；不得仅凭包内架构宣称实际效果。
+原始说明见 README.original-0.9.8.md。参考 GlassPlatter，第三方许可与 NOTICE 见 THIRD_PARTY/GlassPlatter/；不为未附许可证的原键盘工程擅自更换授权。作者 Ning&半生年华。
+
+## 构建
+
+仅手动 workflow_dispatch，macos-15-intel，原生 Xcode 分别编译 arm64/rootless 与真实 arm64e/RootHide，Apple ad-hoc 签名及 strict 校验。旧 GlassKeyboard.m 不参与编译。编译和静态验包不代表真机效果已验证。
