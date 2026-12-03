@@ -15,7 +15,7 @@ assert (ARCH, DEB_ARCH) in [('arm64', 'iphoneos-arm64'), ('arm64e', 'iphoneos-ar
 assert sys.platform == 'darwin'
 run = lambda *cmd: subprocess.run(cmd, check=True)
 sdk = subprocess.check_output(['xcrun', '--sdk', 'iphoneos', '--show-sdk-path'], text=True).strip()
-version = '0.9.10'
+version = '0.9.11'
 output = ROOT / 'out'
 output.mkdir(exist_ok=True)
 dylib = output / f'KeyboardShell17-{ARCH}.dylib'

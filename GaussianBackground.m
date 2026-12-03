@@ -89,7 +89,9 @@ void KSGRefreshGaussian(NSMapTable<UIWindow *,UIView *> *frontLayouts,
         CGRect keys=plane.bounds;
         if (!tree || Matches(KeyName(tree),@"passcode|password|secure|handwriting|emoji") ||
             keys.size.width<275 || keys.size.width>460 || keys.size.height<125 || keys.size.height>365) continue;
-        CGRect bounds=KeyboardSurfaceBounds(plane,window);
+        UIView *host=Ancestor(layout,@"UIInputSetHostView") ?: Ancestor(layout,@"UIKeyboardImpl");
+        if (!host || host==window) continue;
+        CGRect bounds=KeyboardSurfaceBounds(plane,host);
         if (CGRectIsEmpty(bounds) || CGRectIsNull(bounds)) continue;
         KSGGaussianSurface *surface=[KSGGaussianSurfaces objectForKey:window];
         if (!surface) {
@@ -102,17 +104,14 @@ void KSGRefreshGaussian(NSMapTable<UIWindow *,UIView *> *frontLayouts,
         surface.layer.cornerRadius=30;
         surface.layer.cornerCurve=kCACornerCurveContinuous;
         surface.layer.maskedCorners=kCALayerMinXMinYCorner|kCALayerMaxXMinYCorner;
-        if (CGRectGetMaxY(bounds)<CGRectGetMaxY(window.bounds)-10)
+        if (CGRectGetMaxY(RectInView(host,bounds,window))<CGRectGetMaxY(window.bounds)-10)
             surface.layer.maskedCorners|=kCALayerMinXMaxYCorner|kCALayerMaxXMaxYCorner;
         surface.clipsToBounds=YES;
         surface.backdrop.frame=surface.bounds;
-        if (surface.superview!=window) [window insertSubview:surface atIndex:0];
-        // Only known keyboard containers, not labels, buttons or key images.
-        for (UIView *v=plane; v && v!=window; v=v.superview) {
-            KSGClearHost(v);
-            // Do not walk out into the app page/root controller.
-            if (Instance(v,@"UIInputSetHostView") || Instance(v,@"UIKeyboardImpl")) break;
-        }
+        // Always stay below the host's keyboard content; never add a window-level panel.
+        if (surface.superview!=host) { [surface removeFromSuperview]; [host insertSubview:surface atIndex:0]; }
+        surface.layer.zPosition=-1;
+        // No ancestor-chain clearing. Only known background hosts are handled below.
         for (UIView *v in docks.allObjects)
             if (v.window==window && Visible(v)) KSGClearHost(v);
         for (UIView *v in backdrops.allObjects) {

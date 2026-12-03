@@ -89,7 +89,9 @@ static void PrepareArtworkForRaster(UIView *view, CGFloat scale) {
     UIImageView *background = NativeImageView(plane, "_keyBackgrounds");
     UIImageView *keyCaps = NativeImageView(plane, "_keyCaps");
     UIImageView *borders = NativeImageView(plane, "_keyBorders");
-    CGRect frame = RectInView(background, background.bounds, plane);
+    // In Gaussian mode the rendered keys belong to the foreground key-cap slot.
+    CGRect frame = RectInView(KSGGaussianActive(plane.window) ? keyCaps : background,
+                             (KSGGaussianActive(plane.window) ? keyCaps : background).bounds, plane);
     if (!Visible(background) || !FullKeyplaneImageFrame(frame, plane.bounds) || !Visible(keyCaps) ||
         background == keyCaps || background == borders || keyCaps == borders ||
         (Visible(ObjectField(plane, "_keyBorders")) && !borders)) return nil;
@@ -163,8 +165,13 @@ static void PrepareArtworkForRaster(UIView *view, CGFloat scale) {
     if (!self.shownImage || !self.background.view || !self.keyCaps.view) return;
     [CATransaction begin];
     [CATransaction setDisableActions:YES];
-    [self.background displayImage:self.shownImage];
-    [self.keyCaps displayImage:self.transparentImage];
+    if (KSGGaussianActive(self.keyCaps.view.window)) {
+        [self.background displayImage:self.transparentImage];
+        [self.keyCaps displayImage:self.shownImage];
+    } else {
+        [self.background displayImage:self.shownImage];
+        [self.keyCaps displayImage:self.transparentImage];
+    }
     if (self.borders.view.image) [self.borders displayImage:self.transparentImage];
     [CATransaction commit];
 }
