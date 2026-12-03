@@ -33,6 +33,10 @@ static void DiscoverChrome(UIView *layout) {
     }
 }
 
+void KSGInitializeContours(void);
+void KSGRefreshContours(NSMapTable<UIWindow *, UIView *> *frontLayouts,
+                        NSMapTable<UIWindow *, UIView *> *frontPlanes);
+
 static void Refresh(void) {
     if (applicationSnapshotPending && !captureWindow) return;
     NSMapTable<UIWindow *, UIView *> *frontLayouts = [NSMapTable strongToStrongObjectsMapTable];
@@ -123,6 +127,7 @@ static void Refresh(void) {
     PruneDockArtwork();
     RefreshKeyboardOutlines();
     PruneKeyboardViews(seenBackings);
+    KSGRefreshContours(frontLayouts, frontPlanes);
 }
 
 void RefreshImmediately(void) {
@@ -418,6 +423,7 @@ __attribute__((constructor)) static void Start(void) {
         InitializeCandidates();
         InitializeDock();
         InitializeSnapshots();
+        KSGInitializeContours();
         layouts = [NSHashTable weakObjectsHashTable];
         NSArray<NSString *> *types = @[@"UIKeyboardImpl", @"UIKeyboardLayoutStar", @"UIKBKeyplaneView",
             @"TUIKeyplaneView", @"UIKeyboardDockView", @"UIKeyboardDockItemButton", @"UIKeyboardMenuView",

@@ -15,15 +15,17 @@ assert (ARCH, DEB_ARCH) in [('arm64', 'iphoneos-arm64'), ('arm64e', 'iphoneos-ar
 assert sys.platform == 'darwin'
 run = lambda *cmd: subprocess.run(cmd, check=True)
 sdk = subprocess.check_output(['xcrun', '--sdk', 'iphoneos', '--show-sdk-path'], text=True).strip()
-version = '0.9.8'
+version = '0.9.9'
 output = ROOT / 'out'
 output.mkdir(exist_ok=True)
 dylib = output / f'KeyboardShell17-{ARCH}.dylib'
+sources = ['Tweak.m', 'KeyboardViews.m', 'Keyplane.m', 'KeyplaneImages.m',
+           'KeyPreview.m', 'Dock.m', 'CandidateBar.m', 'Snapshots.m', 'RimEffects.m']
 run('xcrun', '--sdk', 'iphoneos', 'clang', '-target', f'{ARCH}-apple-ios17.0', '-isysroot', sdk,
     '-fobjc-arc', '-fblocks', '-O2', '-fvisibility=hidden', '-Wno-deprecated-declarations',
     '-dynamiclib', '-Wl,-install_name,@rpath/KeyboardShell17.dylib',
     '-framework', 'UIKit', '-framework', 'QuartzCore', '-framework', 'CoreGraphics',
-    '-o', str(dylib), str(ROOT / 'GlassKeyboard.m'))
+    '-o', str(dylib), *(str(ROOT / source) for source in sources))
 run('codesign', '--force', '--sign', '-', '--timestamp=none', str(dylib))
 run('codesign', '--verify', '--strict', '--verbose=2', str(dylib))
 data = dylib.read_bytes()
