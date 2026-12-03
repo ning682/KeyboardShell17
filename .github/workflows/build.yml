@@ -1,0 +1,25 @@
+name: KeyboardShell17 manual dual build
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: macos-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: arm64
+            deb_arch: iphoneos-arm64
+          - arch: arm64e
+            deb_arch: iphoneos-arm64e
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compile and package
+        run: python3 tools/build_ci.py '${{ matrix.arch }}' '${{ matrix.deb_arch }}'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: KeyboardShell17-${{ matrix.deb_arch }}
+          path: out/*.deb
+          if-no-files-found: error
